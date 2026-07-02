@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Additif alimentaire (ex. {@code E500 - Carbonates de sodium}). Le nom est unique en base.
+ * Additif alimentaire.
+ * Le nom est unique en BDD.
  */
 @Entity
 @Getter

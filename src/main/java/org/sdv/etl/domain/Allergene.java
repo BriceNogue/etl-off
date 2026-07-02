@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Allergène déclaré pour un produit. Le nom est unique en base de données.
+ * Allergène déclaré pour un produit.
+ * Le nom est unique en BDD.
  */
 @Entity
 @Getter

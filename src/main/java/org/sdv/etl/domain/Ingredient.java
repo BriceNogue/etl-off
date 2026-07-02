@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Ingrédient composant un produit. Le nom est unique en base après nettoyage des données CSV.
+ * Ingrédient composant un produit.
+ * Le nom est unique en BDD.
  */
 @Entity
 @Getter

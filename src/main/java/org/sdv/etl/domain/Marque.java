@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Marque commerciale d'un produit. Le nom est unique en base de données.
+ * Marque commerciale d'un produit.
+ * Le nom est unique en BDD.
  */
 @Entity
 @Getter

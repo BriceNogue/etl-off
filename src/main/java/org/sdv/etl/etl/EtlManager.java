@@ -62,24 +62,24 @@ public class EtlManager {
         long globalStart = System.currentTimeMillis();
 
         // --- PHASE 1 : parse / nettoyage (sans BDD) ---
-        System.out.println("📖 PHASE 1 — Lecture et nettoyage du CSV…");
+        System.out.println("PHASE 1 — Lecture et nettoyage du CSV…");
         long parseStart = System.currentTimeMillis();
         List<ParsedLine> parsedLines = parseFile(csvFilePath);
         long parseMs = System.currentTimeMillis() - parseStart;
-        System.out.printf("✅ Phase 1 terminée : %d lignes nettoyées en %d ms%n%n",
+        System.out.printf("Phase 1 terminée : %d lignes nettoyées en %d ms%n%n",
                 parsedLines.size(), parseMs);
 
         // --- PHASE 2 : entités de référence ---
-        System.out.println("🔗 PHASE 2 — Chargement des références (catégories, marques, ingrédients…)…");
+        System.out.println("PHASE 2 — Chargement des références (catégories, marques, ingrédients…)…");
         long refStart = System.currentTimeMillis();
         transactionTemplate.executeWithoutResult(status -> loadAllReferences(parsedLines));
         long refMs = System.currentTimeMillis() - refStart;
-        System.out.printf("✅ Phase 2 terminée : %d catégories, %d marques, %d ingrédients, %d allergènes, %d additifs en %d ms%n%n",
+        System.out.printf("Phase 2 terminée : %d catégories, %d marques, %d ingrédients, %d allergènes, %d additifs en %d ms%n%n",
                 categorieCache.size(), marqueCache.size(), ingredientCache.size(),
                 allergeneCache.size(), additifCache.size(), refMs);
 
         // --- PHASE 3 : produits ---
-        System.out.println("💾 PHASE 3 — Insertion batch des produits…");
+        System.out.println("PHASE 3 — Insertion batch des produits…");
         long loadStart = System.currentTimeMillis();
         AtomicLong produitsInseres = new AtomicLong();
         ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
@@ -96,13 +96,13 @@ public class EtlManager {
         long totalMs = System.currentTimeMillis() - globalStart;
 
         System.out.println("=========================================================");
-        System.out.println("✅ INGESTION TERMINÉE AVEC SUCCÈS !");
-        System.out.printf("⏱️ Temps total        : %d ms (%d s)%n", totalMs, totalMs / 1000);
+        System.out.println("INGESTION TERMINÉE AVEC SUCCÈS !");
+        System.out.printf("Temps total        : %d ms (%d s)%n", totalMs, totalMs / 1000);
         System.out.printf("   ├─ Phase 1 (parse) : %d ms%n", parseMs);
         System.out.printf("   ├─ Phase 2 (réf.)  : %d ms%n", refMs);
         System.out.printf("   └─ Phase 3 (load)  : %d ms%n", loadMs);
-        System.out.printf("📊 Lignes traitées    : %d%n", parsedLines.size());
-        System.out.printf("📦 Produits en BDD    : %d%n", produitsSauvegardes);
+        System.out.printf("Lignes traitées    : %d%n", parsedLines.size());
+        System.out.printf("Produits en BDD    : %d%n", produitsSauvegardes);
         System.out.println("=========================================================");
     }
 

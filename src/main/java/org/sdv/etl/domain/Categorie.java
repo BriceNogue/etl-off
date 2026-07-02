@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Catégorie de produit alimentaire. Le nom est unique en base de données.
+ * Catégorie de produit alimentaire.
+ * Le nom est unique en BDD.
  */
 @Entity
 @Getter
