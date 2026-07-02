@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: etl_postgres_container
+    environment:
+      POSTGRES_DB: etloff
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    command: >
+      postgres 
+      -c shared_buffers=512MB 
+      -c synchronous_commit=off 
+      -c max_connections=200
+
+volumes:
+  postgres_data:
