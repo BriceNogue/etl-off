@@ -1,68 +1,89 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2870
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+-- ========================================
+-- SCRIPT DE CRÉATION DE LA BASE DE DONNÉES
+-- ========================================
 
-\f0\fs24 \cf0 CATEGORIE (\
-    id_categorie BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) UNIQUE NOT NULL\
-);\
-\
-MARQUE (\
-    id_marque BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) UNIQUE NOT NULL\
-);\
-\
-INGREDIENT (\
-    id_ingredient BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) UNIQUE NOT NULL\
-);\
-\
-ALLERGENE (\
-    id_allergene BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) UNIQUE NOT NULL\
-);\
-\
-ADDITIF (\
-    id_additif BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) UNIQUE NOT NULL\
-);\
-\
-PRODUIT (\
-    id_produit BIGINT PRIMARY KEY AUTO_INCREMENT,\
-    nom VARCHAR(255) NOT NULL,\
-    score_nutritionnel CHAR(1),\
-    energie_100g DOUBLE,\
-    graisse_100g DOUBLE,\
-    id_categorie BIGINT,\
-    id_marque BIGINT,\
-    FOREIGN KEY (id_categorie) REFERENCES CATEGORIE(id_categorie),\
-    FOREIGN KEY (id_marque) REFERENCES MARQUE(id_marque)\
-);\
-\
--- Tables d'association (Many-To-Many)\
-PRODUIT_INGREDIENT (\
-    id_produit BIGINT,\
-    id_ingredient BIGINT,\
-    PRIMARY KEY (id_produit, id_ingredient),\
-    FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit),\
-    FOREIGN KEY (id_ingredient) REFERENCES INGREDIENT(id_ingredient)\
-);\
-\
-PRODUIT_ALLERGENE (\
-    id_produit BIGINT,\
-    id_allergene BIGINT,\
-    PRIMARY KEY (id_produit, id_allergene),\
-    FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit),\
-    FOREIGN KEY (id_allergene) REFERENCES ALLERGENE(id_allergene)\
-);\
-\
-PRODUIT_ADDITIF (\
-    id_produit BIGINT,\
-    id_additif BIGINT,\
-    PRIMARY KEY (id_produit, id_additif),\
-    FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit),\
-    FOREIGN KEY (id_additif) REFERENCES ADDITIF(id_additif)\
-);}
+-- Table : CATEGORIE
+CREATE TABLE CATEGORIE (
+    id_categorie BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Table : MARQUE
+CREATE TABLE MARQUE (
+    id_marque BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Table : INGREDIENT
+CREATE TABLE INGREDIENT (
+    id_ingredient BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Table : ALLERGENE
+CREATE TABLE ALLERGENE (
+    id_allergene BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Table : ADDITIF
+CREATE TABLE ADDITIF (
+    id_additif BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) UNIQUE NOT NULL
+);
+
+-- Table : PRODUIT (Table centrale)
+CREATE TABLE PRODUIT (
+    id_produit BIGSERIAL PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    score_nutritionnel CHAR(1),
+    energie_100g DOUBLE PRECISION,
+    graisse_100g DOUBLE PRECISION,
+    id_categorie BIGINT,
+    id_marque BIGINT,
+    CONSTRAINT fk_produit_categorie FOREIGN KEY (id_categorie) REFERENCES CATEGORIE(id_categorie) ON DELETE SET NULL,
+    CONSTRAINT fk_produit_marque FOREIGN KEY (id_marque) REFERENCES MARQUE(id_marque) ON DELETE SET NULL
+);
+
+-- =============================================
+-- TABLES D'ASSOCIATION (Relations Many-To-Many)
+-- =============================================
+
+-- Jointure : PRODUIT et INGREDIENT
+CREATE TABLE PRODUIT_INGREDIENT (
+    id_produit BIGINT,
+    id_ingredient BIGINT,
+    PRIMARY KEY (id_produit, id_ingredient),
+    CONSTRAINT fk_pi_produit FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit) ON DELETE CASCADE,
+    CONSTRAINT fk_pi_ingredient FOREIGN KEY (id_ingredient) REFERENCES INGREDIENT(id_ingredient) ON DELETE CASCADE
+);
+
+-- Jointure : PRODUIT et ALLERGENE
+CREATE TABLE PRODUIT_ALLERGENE (
+    id_produit BIGINT,
+    id_allergene BIGINT,
+    PRIMARY KEY (id_produit, id_allergene),
+    CONSTRAINT fk_pa_produit FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit) ON DELETE CASCADE,
+    CONSTRAINT fk_pa_allergene FOREIGN KEY (id_allergene) REFERENCES ALLERGENE(id_allergene) ON DELETE CASCADE
+);
+
+-- Jointure : PRODUIT et ADDITIF
+CREATE TABLE PRODUIT_ADDITIF (
+    id_produit BIGINT,
+    id_additif BIGINT,
+    PRIMARY KEY (id_produit, id_additif),
+    CONSTRAINT fk_padd_produit FOREIGN KEY (id_produit) REFERENCES PRODUIT(id_produit) ON DELETE CASCADE,
+    CONSTRAINT fk_padd_additif FOREIGN KEY (id_additif) REFERENCES ADDITIF(id_additif) ON DELETE CASCADE
+);
+
+-- ====================
+-- INDEX DE PERFORMANCE
+-- ====================
+CREATE INDEX idx_produit_categorie ON PRODUIT(id_categorie);
+CREATE INDEX idx_produit_marque ON PRODUIT(id_marque);
+CREATE INDEX idx_produit_score ON PRODUIT(score_nutritionnel);
+
+-- Optimisation pour les requêtes d'agrégation de l'API (Top N)
+CREATE INDEX idx_pi_ingredient ON PRODUIT_INGREDIENT(id_ingredient);
+CREATE INDEX idx_pa_allergene ON PRODUIT_ALLERGENE(id_allergene);
+CREATE INDEX idx_padd_additif ON PRODUIT_ADDITIF(id_additif);
