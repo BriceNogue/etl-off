@@ -1,8 +1,9 @@
 # etl-off
 
-Backend Java optimisé pour ingérer, nettoyer, stocker et exposer les données **Open Food Facts** (produits alimentaires fabriqués en France) via une API REST.
+# BRICE NOGUE
+# MAMADOU BARRY
 
-Inspiré du modèle [Yuka](https://yuka.io/), ce projet traite le fichier CSV historique d’Open Food Facts et le rend consultable via des endpoints REST.
+Optimisation Perf Backend
 
 ## Fichier de données source
 
